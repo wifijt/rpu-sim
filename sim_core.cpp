@@ -424,6 +424,7 @@ void RPU_SetSolenoidDefaultPulse(byte, byte) {}
 static byte DisplayDigits[5][RPU_OS_NUM_DIGITS];
 static byte DisplayEnable[5];
 static int CreditsShown = -1, BallInPlayShown = -1;
+static bool CreditsBoth = true, BallInPlayBoth = true;  // showBothDigits: a leading 0 under 10
 // A display written with two different values in one pass of loop() flickers on the real
 // machine: the display interrupt shows whichever was there when it fired.
 static unsigned long DisplayWritePass[5];
@@ -447,9 +448,18 @@ byte RPU_SetDisplay(int displayNumber, unsigned long value, boolean blankByMagni
 }
 void RPU_SetDisplayBlank(int displayNumber, byte bitMask) { if (displayNumber >= 0 && displayNumber <= 4) DisplayEnable[displayNumber] = bitMask; }
 byte RPU_GetDisplayBlank(int displayNumber) { return (displayNumber >= 0 && displayNumber <= 4) ? DisplayEnable[displayNumber] : 0; }
-void RPU_SetDisplayCredits(int value, boolean displayOn, boolean) { CreditsShown = displayOn ? value : -1; }
-void RPU_SetDisplayMatch(int value, boolean displayOn, boolean) { BallInPlayShown = displayOn ? value : -1; }
-void RPU_SetDisplayBallInPlay(int value, boolean displayOn, boolean) { BallInPlayShown = displayOn ? value : -1; }
+void RPU_SetDisplayCredits(int value, boolean displayOn, boolean showBothDigits) {
+  CreditsShown = displayOn ? value : -1;
+  CreditsBoth = showBothDigits;
+}
+void RPU_SetDisplayMatch(int value, boolean displayOn, boolean showBothDigits) {
+  BallInPlayShown = displayOn ? value : -1;
+  BallInPlayBoth = showBothDigits;
+}
+void RPU_SetDisplayBallInPlay(int value, boolean displayOn, boolean showBothDigits) {
+  BallInPlayShown = displayOn ? value : -1;
+  BallInPlayBoth = showBothDigits;
+}
 void RPU_SetDisplayFlash(int displayNumber, unsigned long value, unsigned long curTime, int period, byte minDigits) {
   if (period) {
     if ((curTime / period) % 2) RPU_SetDisplay(displayNumber, value, true, minDigits);
